@@ -35,6 +35,7 @@ public:
         return kName;
     }
     int GetEnergyCost() const override { return kAreaStrikeEnergyCost; }
+    int GetRange() const override { return radius_; }
 
     bool CanUse(const Robot& owner, const Game&, int, int) const override {
         return owner.IsAlive();
@@ -72,11 +73,12 @@ public:
         return kName;
     }
     int GetEnergyCost() const override { return kRangedStrikeEnergyCost; }
+    int GetRange() const override { return kRangedStrikeRange; }
 
     bool CanUse(const Robot& owner, const Game& game, int tx, int ty) const override {
         if (!owner.IsAlive()) return false;
-        if (std::abs(tx - owner.GetX()) > kRangedStrikeRange) return false;
-        if (std::abs(ty - owner.GetY()) > kRangedStrikeRange) return false;
+        if (std::abs(tx - owner.GetX()) > GetRange()) return false;
+        if (std::abs(ty - owner.GetY()) > GetRange()) return false;
 
         for (Robot* robot : game.GetRobots()) {
             if (robot == &owner) continue;
@@ -117,6 +119,7 @@ public:
         return kName;
     }
     int GetEnergyCost() const override { return kHealEnergyCost; }
+    int GetRange() const override { return 0; }
 
     bool CanUse(const Robot& owner, const Game&, int, int) const override {
         return owner.IsAlive();
@@ -145,11 +148,12 @@ public:
         return kName;
     }
     int GetEnergyCost() const override { return energy_cost_; }
+    int GetRange() const override { return kTeleportRange; }
 
     bool CanUse(const Robot& owner, const Game& game, int tx, int ty) const override {
         if (!owner.IsAlive()) return false;
-        if (std::abs(tx - owner.GetX()) > kTeleportRange) return false;
-        if (std::abs(ty - owner.GetY()) > kTeleportRange) return false;
+        if (std::abs(tx - owner.GetX()) > GetRange()) return false;
+        if (std::abs(ty - owner.GetY()) > GetRange()) return false;
         if (!game.GetField().IsPassable(tx, ty)) return false;
         if (game.IsOccupiedExcept(tx, ty, &owner)) return false;
         return true;

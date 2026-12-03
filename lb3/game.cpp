@@ -20,7 +20,7 @@ constexpr int kShieldCellAmount  = 15;
 constexpr int kItemHeal = 30;
 constexpr int kItemEnergyRegen = 20;
 constexpr int kItemAttackBonus = 5;
-constexpr int kAttackBoostTurns = 3;
+constexpr int kAttackBoostTurns = 1;
 
 Game::Game(int width, int height) : field_(width, height),
         player_(std::make_unique<Robot>("Player", 100, 100, 10,
@@ -419,6 +419,7 @@ bool Game::TeleportRobot(Robot& robot, int x, int y) {
     if (IsOccupiedExcept(x, y, &robot)) return false;
     robot.SetPosition(x, y);
     field_.GetCell(x, y)->ApplyRandomStatusTo(robot);
+    if (&robot == player_.get()) UpdateVisibility();
     return true;
 }
 

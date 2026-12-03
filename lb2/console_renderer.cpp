@@ -113,15 +113,17 @@ void ConsoleRenderer::Render() const {
                 << ", Rank " << player.GetRank()
                 << ", Speed " << player.GetSpeed() << '\n';
 
-    std::cout << "Статусы: ";
+    std::cout << "Статусы:";
     if (player.GetStatuses().empty()) {
-        std::cout << "(нет)";
+        std::cout << " (нет)\n";
     } else {
-        for (const auto& s : player.GetStatuses())
-            std::cout << s->GetName() << "  ";
+        bool first = true;
+        for (const auto& s : player.GetStatuses()) {
+            if (!first) std::cout << "        ";
+            std::cout << "  " << s->GetDescription() << '\n';
+            first = false;
+        }
     }
-    std::cout << '\n';
-
     std::cout << "\nAbilities: ";
     for (const auto& a : player.GetAbilities())
         std::cout << a->GetName() << " (" << a->GetEnergyCost() << ") ";

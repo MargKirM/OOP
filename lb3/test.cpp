@@ -299,9 +299,17 @@ void TestStatuses() {
     Robot r("R", 100, 100, 0, 100, 100, 0, 100, 3, 1);
     r.AddStatus(CreateSlowStatus());
     r.AddStatus(CreateSlowStatus());
+    assert(r.GetStatuses().size() == 1);
     assert(r.IsMovementBlocked());
-    r.EndTurn(); r.EndTurn();
+    r.EndTurn();
+    assert(r.IsMovementBlocked());
+    r.AddStatus(CreateSlowStatus());
+    assert(r.GetStatuses().size() == 1);
+    r.EndTurn();
+    assert(r.IsMovementBlocked());
+    r.EndTurn();
     assert(!r.IsMovementBlocked());
+    assert(r.GetStatuses().empty());
     std::cout << "slow: ok\n";
 
     // Overload — только одна
@@ -319,6 +327,15 @@ void TestStatuses() {
     assert(s.GetHealth() == 100);     // всё в щит
     s.ApplyDamage(10);
     assert(s.GetHealth() == 95);      // 5 в здоровье
+    s.AddStatus(CreateShieldStatus(15));
+    s.ApplyDamage(5);
+    s.AddStatus(CreateShieldStatus(8));
+    assert(s.GetStatuses().size() == 1);
+    s.ApplyDamage(18);
+    assert(s.GetHealth() == 95);
+    assert(s.GetStatuses().empty());
+    s.ApplyDamage(3);
+    assert(s.GetHealth() == 92);
     std::cout << "shield: ok\n";
 
     // Burning: бьёт сквозь щит
@@ -328,6 +345,19 @@ void TestStatuses() {
     b.EndTurn();
     assert(b.GetHealth() == 95);       // щит не защитил
     std::cout << "burning through shield: ok\n";
+
+    // Повторное горение продлевает оставшуюся длительность.
+    Robot burning("Burning", 100, 100, 0, 100, 100, 0, 100, 3, 1);
+    burning.AddStatus(CreateBurningStatus(2, 4));
+    burning.EndTurn();
+    burning.AddStatus(CreateBurningStatus(3, 5));
+    assert(burning.GetStatuses().size() == 1);
+    for (int turn = 0; turn < 4; ++turn) {
+        assert(burning.HasStatus("Горение"));
+        burning.EndTurn();
+        assert(burning.GetHealth() == 96 - 4 * (turn + 1));
+    }
+    assert(!burning.HasStatus("Горение"));
 
     // AttackBoost: временный буст
     Robot a("A", 100, 100, 10, 100, 100, 0, 100, 3, 1);

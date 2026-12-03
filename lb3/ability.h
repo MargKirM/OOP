@@ -17,6 +17,7 @@ class ISpecialAbility { // virtual class-interface
 public:
     virtual const std::string& GetName() const = 0;
     virtual int GetEnergyCost() const = 0;
+    virtual int GetRange() const = 0;
     virtual bool CanUse(const Robot& owner, const Game& game,  int tx, int ty) const = 0;
     virtual void Use(Robot& owner, Game& game, int tx, int ty) const = 0;
     virtual void Upgrade() = 0;

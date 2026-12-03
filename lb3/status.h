@@ -14,7 +14,11 @@ public:
     virtual ~IStatus() = 0;
 
     virtual const std::string& GetName() const = 0;
+    virtual std::string GetDescription() const { return GetName(); }
+    virtual int GetTurns() const { return 0; }
+    virtual int GetAmount() const { return 0; } // for shield
     virtual std::unique_ptr<IStatus> Clone() const = 0;
+    virtual bool Merge(const IStatus&) { return false; }
 
     virtual void OnApply(Robot& robot) = 0;
     virtual bool OnTurnEnd(Robot& robot) = 0;

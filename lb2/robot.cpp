@@ -163,6 +163,10 @@ void Robot::AddStatus(std::unique_ptr<IStatus> status) {
     if (!status) return;
     if (status->GetName() == "Перегрузка" && HasStatus("Перегрузка")) return;   // одна
 
+    for (const auto& current : statuses_) {
+        if (current->Merge(*status)) return;
+    }
+
     status->OnApply(*this);
     statuses_.push_back(std::move(status));
 }
@@ -177,6 +181,7 @@ void Robot::OnAbilityAttempted() { //  for overloading
 void Robot::EndTurn() { // for statuses(deleting)
     for (auto it = statuses_.begin(); it != statuses_.end(); ) {
         if ((*it)->OnTurnEnd(*this)) it = statuses_.erase(it);
+        // *this - передаёт текущ. робота для обраб. статуса в конце хода
         else ++it;
     }
 }

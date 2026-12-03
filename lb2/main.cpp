@@ -10,12 +10,16 @@ int main() {
     ConsoleRenderer renderer(game);
     auto& player = game.GetPlayer();
     game.ConfigureDemo(renderer.ChooseAbility(player, false));
+    bool ability_failed = false;
 
     for(int lastRank = player.GetRank(); player.IsAlive() && !game.IsLevelComplete();)
     {
         renderer.Render();
 
-        std::cout << "\nСпособности (нажмите цифру):\n";
+        std::cout << "\nСпособности (нажмите цифру):";
+        if (ability_failed) std::cout << " Способность не сработала.";
+        std::cout << '\n';
+        ability_failed = false;
         const auto& abilities = game.GetPlayer().GetAbilities();
 
         if (abilities.empty()) {
@@ -41,6 +45,7 @@ int main() {
         std::cout << "\nКоманда: ";
         char command;
         if (!(std::cin >> command) || command == 'q') return 0;
+        std::cout << "\n\n";
         if (command == 'e') { game.EndPlayerTurn(); continue; }
         if (command == 'v') { renderer.ToggleMode(); continue; }
         if (command == 'i') {
@@ -67,7 +72,17 @@ int main() {
                 char dir;
                 std::cin >> dir;
 
-                int max_steps = (kind == AbilityKind::kRangedStrike) ? 3 : 5;
+                int max_steps = 0;
+                for (const auto& ability : player.GetAbilities()) {
+                    if (ability->GetName() == AbilityName(kind)) {
+                        max_steps = ability->GetRange();
+                        break;
+                    }
+                }
+                if (max_steps == 0) {
+                    std::cout << "Эта способность недоступна.\n";
+                    continue;
+                }
                 std::cout << "Клеток (1-" << max_steps << "): ";
                 int steps;
                 if (!(std::cin >> steps) || steps < 1 || steps > max_steps) {
@@ -89,7 +104,7 @@ int main() {
                 y = game.GetPlayer().GetY() + dy;
             }
 
-            if (!player.TryUseAbility(game, kind, x, y)) std::cout << "Способность не сработала.\n";
+            ability_failed = !player.TryUseAbility(game, kind, x, y);
             continue; // несколько способностей за ход
         }
         switch (command) {
