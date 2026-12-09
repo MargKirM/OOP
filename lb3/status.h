@@ -4,10 +4,7 @@
 #include <memory>
 #include <string>
 
-namespace lab2 {
-
 class Robot;
-
 
 class IStatus {
 public:
@@ -32,14 +29,11 @@ public:
 };
 inline IStatus::~IStatus() = default;
 
-
 std::unique_ptr<IStatus> CreateSlowStatus();
 std::unique_ptr<IStatus> CreateOverloadStatus();
 std::unique_ptr<IStatus> CreateBurningStatus(int turns, int damage);
 std::unique_ptr<IStatus> CreateShieldStatus(int amount);
 std::unique_ptr<IStatus> CreateItemPickupStatus();               // предмет с клетки
 std::unique_ptr<IStatus> CreateAttackBoostStatus(int bonus, int turns);  // временный буст атаки
-
-}
 
 #endif

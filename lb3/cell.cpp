@@ -5,8 +5,6 @@
 
 #include "robot.h"
 
-namespace lab2 {
-
 constexpr std::size_t kMaxCellStatuses = 2;   // от 0 до 2 statuses
 
 Cell::Cell() : is_passable_(true), pass_cost_(1) {} // constructor
@@ -31,7 +29,6 @@ void Cell::AddStatus(std::unique_ptr<IStatus> status) {
     statuses_.push_back(std::move(status)); // can't copy unique_ptr => std::move (передать владение of status to vector)
 }
 
-
 void Cell::ApplyRandomStatusTo(Robot& robot) {
     if (statuses_.empty()) return;
     const std::size_t idx = std::rand() % statuses_.size();
@@ -41,6 +38,4 @@ void Cell::ApplyRandomStatusTo(Robot& robot) {
 
 std::size_t Cell::GetStatusCount() const {
     return statuses_.size();
-}
-
 }

@@ -1,19 +1,16 @@
 #include "game_field.h"
 
 #include <utility>
-
-namespace lab2 {
+#include <algorithm>
 
 constexpr int kMinSize = 5; // constexpr to define true constants(compile-time values)
 constexpr int kMaxSize = 50;
 
-GameField::GameField(int width, int height) : width_(width), height_(height) {  // constructor
-    if (width < kMinSize) width_ = kMinSize;
-    else if (width > kMaxSize) width_ = kMaxSize;
-
-    if (height < kMinSize) height_ = kMinSize;
-    else if (height > kMaxSize) height_ = kMaxSize;
-
+GameField::GameField(int width, int height) :
+    width_(std::clamp(width, kMinSize, kMaxSize)),
+    height_(std::clamp(height, kMinSize, kMaxSize))
+{
+    
     cells_.resize(height_); // cells_[y][x]
     for (auto& row : cells_) row.resize(width_);
 }
@@ -59,6 +56,4 @@ Cell* GameField::GetCell(int x, int y) {
 
 std::size_t GameField::GetCellStatusCount(int x, int y) const { // IsInside !
     return IsInside(x, y) ? cells_[y][x].GetStatusCount() : 0;
-}
-
 }

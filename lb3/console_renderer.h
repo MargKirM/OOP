@@ -1,10 +1,7 @@
 #ifndef LAB1_CONSOLE_RENDERER_H_
 #define LAB1_CONSOLE_RENDERER_H_
 
-#include "game.h"
-
-namespace lab2 {
-
+#include "level.h"
 
 enum class RenderMode {
     kNormal,            
@@ -15,7 +12,7 @@ enum class RenderMode {
 
 class ConsoleRenderer {
 public:
-    explicit ConsoleRenderer(const Game& game); // constructor with one argument(explicit)
+    explicit ConsoleRenderer(const Level& level); // constructor with one argument(explicit)
     void Render() const;
 
     AbilityKind ChooseAbility(const Robot& robot, bool rank_up) const;
@@ -27,10 +24,8 @@ public:
 private:
     char GetCellSymbol(int x, int y) const;
     bool ShouldHighlight(int x, int y) const;
-    const Game& game_;
+    const Level& level_;
     RenderMode mode_ = RenderMode::kNormal;
 };
-
-}
 
 #endif

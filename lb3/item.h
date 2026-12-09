@@ -3,9 +3,6 @@
 
 #include <string>
 
-namespace lab2 {
-
-
 enum class ItemKind {
     kHealthPotion,   // recovery health
     kEnergyPotion,   // recovery energy
@@ -21,7 +18,5 @@ public:
 private:
     ItemKind kind_;
 };
-
-}
 
 #endif

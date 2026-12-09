@@ -2,8 +2,6 @@
 
 #include "robot.h"
 
-namespace lab2 {
-
 namespace {
     constexpr int kBurningDefaultTurns  = 2;
     constexpr int kBurningDamagePerTurn = 5;
@@ -86,15 +84,13 @@ namespace {
         }
         std::string GetDescription() const override {
             return GetName() + " (осталось ходов: " + std::to_string(turns_)
-                             + ", урон за ход: " + std::to_string(damage_) + ")";
+                + ", урон за ход: " + std::to_string(damage_) + ")";
         }
         std::unique_ptr<IStatus> Clone() const override {
             return std::make_unique<Burning>(*this);
         }
         void OnApply(Robot&) override {}
 
-        
-        
         bool OnTurnEnd(Robot& robot) override {
             robot.TakeDamage(damage_);
             if (turns_ > 0) --turns_;
@@ -133,7 +129,6 @@ namespace {
         std::unique_ptr<IStatus> Clone() const override {
             return std::make_unique<Shield>(*this);
         }
-        
         
         void OnApply(Robot&) override {}
         bool OnTurnEnd(Robot&) override { return false; }
@@ -185,7 +180,8 @@ namespace {
             return kName;
         }
         std::string GetDescription() const override {
-            return GetName() + " (+" + std::to_string(bonus_) + " к атаке, до конца хода)";
+            return GetName() + " (+" + std::to_string(bonus_)
+                + " к атаке, до конца хода)";
         }
         std::unique_ptr<IStatus> Clone() const override {
             return std::make_unique<AttackBoost>(*this);
@@ -231,6 +227,4 @@ std::unique_ptr<IStatus> CreateItemPickupStatus() {
 }
 std::unique_ptr<IStatus> CreateAttackBoostStatus(int bonus, int turns) {
     return std::make_unique<AttackBoost>(bonus, turns);
-}
-
 }

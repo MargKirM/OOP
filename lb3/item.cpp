@@ -1,7 +1,5 @@
 #include "item.h"
 
-namespace lab2 {
-
 const std::string& Item::GetName() const {
     static const std::string kHealth = "Зелье здоровья";
     static const std::string kEnergy = "Зелье энергии";
@@ -12,6 +10,4 @@ const std::string& Item::GetName() const {
         case ItemKind::kAttackBoost:  return kAttack;
     }
     return kHealth;
-}
-
 }

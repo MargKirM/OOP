@@ -7,9 +7,8 @@
 
 #include "ability.h"
 #include "status.h"
-namespace lab2 {
 
-class Game;
+class Level;
 class Robot {
 public:
     Robot(const std::string& name, int health, int max_health, int attack,
@@ -73,7 +72,7 @@ public:
     // abilities
     bool HasAbility(AbilityKind kind) const;
     void AddAbility(AbilityKind kind);
-    bool TryUseAbility(Game& game, AbilityKind kind, int tx, int ty);
+    bool TryUseAbility(Level& game, AbilityKind kind, int tx, int ty);
     void UpgradeAbility(AbilityKind kind);
     const std::vector<std::unique_ptr<ISpecialAbility>>& GetAbilities() const;
 
@@ -99,7 +98,5 @@ private:
     std::vector<std::unique_ptr<ISpecialAbility>> abilities_;
     std::vector<std::unique_ptr<IStatus>> statuses_;
 };
-
-}
 
 #endif

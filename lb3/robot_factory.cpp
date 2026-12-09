@@ -1,15 +1,13 @@
 #include "robot_factory.h"
 
-namespace lab2 {
-
 namespace {
     constexpr int kMinPeriod = 8;
 }
 
-RobotFactory::RobotFactory(int x, int y, int period) :
+RobotFactory::RobotFactory(int x, int y, int period, int level) :
     x_(x), y_(y), period_(period < kMinPeriod ? kMinPeriod : period),
-    counter_(0) {}
-
+    counter_(0), level_(level)
+{}
 
 int RobotFactory::GetX() const {
     return x_;
@@ -42,4 +40,32 @@ void RobotFactory::ResetCounter() {
     counter_ = period_ - 1; // to try next turn
 }
 
+std::unique_ptr<Robot> RobotFactory::GenerateEnemy(int placed) {
+    auto robot = std::make_unique<Robot>("Enemy" + std::to_string(placed), 
+        40 + level_,
+        40 + level_,
+        5 + level_,
+        30 + level_,
+        30 + level_,
+        0,
+        100,
+        3 + level_,
+        1 + level_);
+
+    robot->AddAbility((std::rand() % 2) ? AbilityKind::kHeal : AbilityKind::kTeleport); // Heal or Teleport for enemy
+    return robot;
+}
+
+std::unique_ptr<Robot> RobotFactory::GenerateFriend(int placed) {
+    auto robot = std::make_unique<Robot>("Friend" + std::to_string(placed),
+        40 + level_,
+        40 + level_,
+        0,
+        20 + level_,
+        20 + level_,
+        0,
+        100,
+        1 + level_,
+        1 + level_);
+    return robot;
 }

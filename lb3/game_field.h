@@ -7,8 +7,6 @@
 #include "cell.h"
 #include "status.h"
 
-namespace lab2 {
-
 class Robot;
 
 class GameField {
@@ -35,7 +33,5 @@ private:
     int height_;
     std::vector<std::vector<Cell>> cells_; // cells_[y][x]
 };
-
-}
 
 #endif

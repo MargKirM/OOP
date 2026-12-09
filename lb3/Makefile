@@ -1,5 +1,5 @@
-TARGET = lab2
-CXX = g++
+TARGET = lab3
+CXX = clang++
 CXXFLAGS = -std=c++17 -Wall -Wextra -g
 
 SOURCES = main.cpp \
@@ -7,8 +7,9 @@ SOURCES = main.cpp \
           game_field.cpp \
           robot.cpp \
           robot_factory.cpp \
-          game.cpp \
+          level.cpp \
           console_renderer.cpp \
+          level_generator.cpp \
           ability.cpp \
           status.cpp \
           item.cpp

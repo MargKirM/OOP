@@ -2,10 +2,8 @@
 
 #include <cstdlib>
 
-#include "game.h"
+#include "level.h"
 #include "robot.h"
-
-namespace lab2 {
 
 constexpr int kAreaStrikeBaseRadius = 1;
 constexpr int kAreaStrikeMaxRadius  = 3;
@@ -37,11 +35,11 @@ public:
     int GetEnergyCost() const override { return kAreaStrikeEnergyCost; }
     int GetRange() const override { return radius_; }
 
-    bool CanUse(const Robot& owner, const Game&, int, int) const override {
+    bool CanUse(const Robot& owner, const Level&, int, int) const override {
         return owner.IsAlive();
     }
 
-    void Use(Robot& owner, Game& game, int, int) const override {
+    void Use(Robot& owner, Level& game, int, int) const override {
         const int ox = owner.GetX();
         const int oy = owner.GetY();
         for (Robot* robot : game.GetRobots()) {
@@ -75,7 +73,7 @@ public:
     int GetEnergyCost() const override { return kRangedStrikeEnergyCost; }
     int GetRange() const override { return kRangedStrikeRange; }
 
-    bool CanUse(const Robot& owner, const Game& game, int tx, int ty) const override {
+    bool CanUse(const Robot& owner, const Level& game, int tx, int ty) const override {
         if (!owner.IsAlive()) return false;
         if (std::abs(tx - owner.GetX()) > GetRange()) return false;
         if (std::abs(ty - owner.GetY()) > GetRange()) return false;
@@ -90,7 +88,7 @@ public:
         return false;
     }
 
-    void Use(Robot& owner, Game& game, int tx, int ty) const override {
+    void Use(Robot& owner, Level& game, int tx, int ty) const override {
         Robot* target = nullptr;
         for (Robot* robot : game.GetRobots()) {
             if (robot == &owner) continue;
@@ -121,11 +119,11 @@ public:
     int GetEnergyCost() const override { return kHealEnergyCost; }
     int GetRange() const override { return 0; }
 
-    bool CanUse(const Robot& owner, const Game&, int, int) const override {
+    bool CanUse(const Robot& owner, const Level&, int, int) const override {
         return owner.IsAlive();
     }
 
-    void Use(Robot& owner, Game&, int, int) const override {
+    void Use(Robot& owner, Level&, int, int) const override {
         const int before = owner.GetHealth();
         const int overflow = before + amount_ - owner.GetMaxHealth();
         owner.Heal(amount_);
@@ -150,7 +148,7 @@ public:
     int GetEnergyCost() const override { return energy_cost_; }
     int GetRange() const override { return kTeleportRange; }
 
-    bool CanUse(const Robot& owner, const Game& game, int tx, int ty) const override {
+    bool CanUse(const Robot& owner, const Level& game, int tx, int ty) const override {
         if (!owner.IsAlive()) return false;
         if (std::abs(tx - owner.GetX()) > GetRange()) return false;
         if (std::abs(ty - owner.GetY()) > GetRange()) return false;
@@ -159,7 +157,7 @@ public:
         return true;
     }
 
-    void Use(Robot& owner, Game& game, int tx, int ty) const override {
+    void Use(Robot& owner, Level& game, int tx, int ty) const override {
         game.TeleportRobot(owner, tx, ty);
     }
 
@@ -173,7 +171,6 @@ public:
 private:
     int energy_cost_ = kTeleportBaseEnergyCost;
 };
-
 
 std::unique_ptr<ISpecialAbility> CreateAbility(AbilityKind kind) {
     switch (kind) {
@@ -193,6 +190,4 @@ const char* AbilityName(AbilityKind kind) {
         case AbilityKind::kTeleport:     return "Телепортация";
     }
     return "Неизвестная способность";
-}
-
 }

@@ -3,9 +3,6 @@
 #include <algorithm>
 #include <utility>
 
-namespace lab2 {
-
-
 constexpr int kMaxRank = 10;
 constexpr int kHealthBonusPerRank = 20;
 constexpr int kAttackBonusPerRank = 3;
@@ -20,7 +17,6 @@ constexpr int kMinAttack = 0;
 constexpr int kMinExperience = 0;
 
 constexpr int kHealAmount = 10;
-
 
 Robot::Robot(const std::string& name, int health, int max_health,
                 int attack, int energy, int max_energy,
@@ -210,7 +206,7 @@ void Robot::AddAbility(AbilityKind kind) {
     if (!HasAbility(kind)) abilities_.push_back(CreateAbility(kind));
 }
 
-bool Robot::TryUseAbility(Game& game, AbilityKind kind, int tx, int ty) {
+bool Robot::TryUseAbility(Level& game, AbilityKind kind, int tx, int ty) {
     if (!IsAlive()) return false;
     if (AreAbilitiesBlocked()) { OnAbilityAttempted(); return false; } // has overloading?
 
@@ -232,6 +228,4 @@ void Robot::UpgradeAbility(AbilityKind kind) {
             return;
         }
     }
-}
-
 }

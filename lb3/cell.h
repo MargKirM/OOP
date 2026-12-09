@@ -6,8 +6,6 @@
 
 #include "status.h"
 
-namespace lab2 {
-
 class Robot;
 class Cell {
 public:
@@ -22,7 +20,6 @@ public:
     void AddStatus(std::unique_ptr<IStatus> status);
     void ApplyRandomStatusTo(Robot& robot);
 
-
     std::size_t GetStatusCount() const;
 
 private:
@@ -31,7 +28,5 @@ private:
 
     std::vector<std::unique_ptr<IStatus>> statuses_;
 };
-
-}
 
 #endif

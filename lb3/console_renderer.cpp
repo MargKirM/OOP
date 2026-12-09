@@ -3,78 +3,74 @@
 #include <utility>
 #include <iostream>
 
-namespace lab2 {
-
 const char* kReset  = "\033[0m";
 const char* kRed    = "\033[31m";
 const char* kBlue   = "\033[1;94m";
 const char* kStatusCell = "\033[30;102m";
 
-
-ConsoleRenderer::ConsoleRenderer(const Game& game) : game_(game) {}
+ConsoleRenderer::ConsoleRenderer(const Level& level) : level_(level) {}
 
 char ConsoleRenderer::GetCellSymbol(int x, int y) const {
 
-    if (!game_.IsExplored(x, y)) return '?'; // not explored cell
+    if (!level_.IsExplored(x, y)) return '?'; // not explored cell
 
-    if (game_.GetPlayerPosition() == std::make_pair(x, y)) {
-            return game_.GetPlayer().IsAlive() ? 'P' : 't';
+    if (level_.GetPlayerPosition() == std::make_pair(x, y)) {
+            return level_.GetPlayer().IsAlive() ? 'P' : 't';
     }
 
-    if(!game_.IsVisible(x, y)) {
-        if (game_.GetFactory().Occupies(x, y)) return '@';   // factory is visible
-        if (!game_.GetField().IsPassable(x, y)) { // not passable cell
+    if(!level_.IsVisible(x, y)) {
+        if (level_.GetFactory().Occupies(x, y)) return '@';   // factory is visible
+        if (!level_.GetField().IsPassable(x, y)) { // not passable cell
             return '#';
         }
         return '?';
     }
 
-    for(const auto& enemy : game_.GetEnemies()) {
+    for(const auto& enemy : level_.GetEnemies()) {
         if (enemy->GetX() == x && enemy->GetY() == y) {
             return enemy->IsAlive() ? 'E' : 'x';
         }
     }
 
-    for (const auto& friend_ : game_.GetFriends()) {
+    for (const auto& friend_ : level_.GetFriends()) {
             if (friend_->GetX() == x && friend_->GetY() == y) {
                 return 'F';
             }
     }
 
-    if (game_.GetFactory().Occupies(x, y)) return '@';
+    if (level_.GetFactory().Occupies(x, y)) return '@';
 
-    if (!game_.GetField().IsPassable(x, y)) { // not passable cell
+    if (!level_.GetField().IsPassable(x, y)) { // not passable cell
         return '#';
     }
 
-    int cost = game_.GetField().GetPassCost(x, y);
+    int cost = level_.GetField().GetPassCost(x, y);
     if (cost >= 3) return '~'; // swamp
     if (cost == 2) return '^'; // dirt
 
     return '.'; // usual cell
 }
 
-
 bool ConsoleRenderer::ShouldHighlight(int x, int y) const {
     switch (mode_) {
         case RenderMode::kNormal:
             return false;
         case RenderMode::kHighlightEnemies:
-            if (!game_.IsVisible(x, y)) return false;
-            for (const auto& e : game_.GetEnemies())
+            if (!level_.IsVisible(x, y)) return false;
+            for (const auto& e : level_.GetEnemies())
                 if (e->IsAlive() && e->GetX() == x && e->GetY() == y) return true;
             return false;
         case RenderMode::kHighlightWalls:
-            return game_.IsExplored(x, y) && !game_.GetField().IsPassable(x, y);
+            return level_.IsExplored(x, y) && !level_.GetField().IsPassable(x, y);
         case RenderMode::kHighlightStatusCells:
-            return game_.IsExplored(x, y) && game_.GetField().GetCellStatusCount(x, y) > 0;
+            return level_.IsExplored(x, y) && level_.GetField().GetCellStatusCount(x, y) > 0;
     }
     return false;
 }
 
 void ConsoleRenderer::Render() const {
     
-    const GameField& field = game_.GetField();
+    const GameField& field = level_.GetField();
 
     for(int y = 0; y < field.GetHeight(); y++) {  
         for(int x = 0; x < field.GetWidth(); x++) {
@@ -101,7 +97,7 @@ void ConsoleRenderer::Render() const {
                  "# — стена, ? — не исследована, "
                  "~ — болото (3), ^ — грязь (2)\n";
 
-    const Robot& player = game_.GetPlayer();
+    const Robot& player = level_.GetPlayer();
 
     std::cout << "\nPlayer: Health " << player.GetHealth() << '/'
                 << player.GetMaxHealth()
@@ -131,7 +127,7 @@ void ConsoleRenderer::Render() const {
 
     // only player
     std::cout << "Inventory: ";
-    const auto& inv = game_.GetInventory();
+    const auto& inv = level_.GetInventory();
     if (inv.empty()) std::cout << "(пусто)";
     else for (const auto& item : inv) std::cout << item.GetName() << "  ";
     std::cout << '\n';
@@ -148,7 +144,7 @@ void ConsoleRenderer::Render() const {
 
     if(!player.IsAlive()) {
         std::cout << "Player is dead. Game over!\n";
-    } else if(game_.IsLevelComplete()) {
+    } else if(level_.IsLevelComplete()) {
         std::cout << "Level complete!\n";
     }
 }
@@ -170,7 +166,6 @@ AbilityKind ConsoleRenderer::ChooseAbility(const Robot& robot, bool rank_up) con
             std::cout << "\nПовышение ранга: выберите способность:\n";
         else
             std::cout << "\nВыберите начальную способность:\n";
-
 
         for (int i = 0; i < 4; ++i) { // вывод всех abilities
             AbilityKind kind = static_cast<AbilityKind>(i); // int => перечисление AbilityKind
@@ -210,6 +205,4 @@ AbilityKind ConsoleRenderer::ChooseAbility(const Robot& robot, bool rank_up) con
         }
     }
     return selected_kind;
-}
-
 }
