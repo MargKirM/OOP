@@ -15,6 +15,8 @@ enum class AbilityKind {
 
 class ISpecialAbility { // virtual class-interface
 public:
+    virtual ~ISpecialAbility() = default;
+
     virtual const std::string& GetName() const = 0;
     virtual int GetEnergyCost() const = 0;
     virtual int GetRange() const = 0;
