@@ -68,8 +68,18 @@ bool ConsoleRenderer::ShouldHighlight(int x, int y) const {
     return false;
 }
 
-void ConsoleRenderer::Render() const {
-    
+void ConsoleRenderer::Render(
+    std::size_t number,
+    std::optional<std::size_t> total,
+    const std::map<std::string, char>& controls,
+    bool ability_failed) const 
+{
+    std::cout << "Уровень " << number;
+    if (total) {
+        std::cout << " из " << *total;
+    }
+    std::cout << '\n';
+
     const GameField& field = level_.GetField();
 
     for(int y = 0; y < field.GetHeight(); y++) {  
@@ -144,9 +154,55 @@ void ConsoleRenderer::Render() const {
 
     if(!player.IsAlive()) {
         std::cout << "Player is dead. Game over!\n";
+        return;
     } else if(level_.IsLevelComplete()) {
         std::cout << "Level complete!\n";
+        return;
     }
+
+
+    std::cout << "\nСпособности (нажмите цифру):";
+
+    if (ability_failed)
+        std::cout << " Способность не сработала.";
+
+    std::cout << '\n';
+
+    const auto& abilities = player.GetAbilities();
+
+    if (abilities.empty()) {
+        std::cout << "  (нет способностей)\n";
+    } else {
+        for (const auto& a : abilities) {
+            char key = '?';
+
+            for (int i = 0; i < 4; ++i) {
+                if (a->GetName() ==
+                    AbilityName(static_cast<AbilityKind>(i))) {
+
+                    key = controls.at("ability" + std::to_string(i + 1));
+                    break;
+                }
+            }
+
+            std::cout << "  [" << key << "] " << a->GetName()
+                      << " (энергия: " << a->GetEnergyCost() << ")\n";
+        }
+    }
+    std::cout << '\n'
+              << controls.at("up") << '/'
+              << controls.at("left") << '/'
+              << controls.at("down") << '/'
+              << controls.at("right") << " - движение, "
+              << controls.at("ability1") << '/'
+              << controls.at("ability2") << '/'
+              << controls.at("ability3") << '/'
+              << controls.at("ability4") << " - способность, "
+              << controls.at("inventory") << " - инвентарь, "
+              << controls.at("toggle_mode") << " - режим отображения, "
+              << controls.at("end_turn") << " - закончить ход, "
+              << controls.at("exit") << " - главное меню\n";
+
 }
 
 void ConsoleRenderer::ToggleMode() { //переключение по кругу
@@ -158,51 +214,20 @@ void ConsoleRenderer::ToggleMode() { //переключение по кругу
     }
 }
 
-AbilityKind ConsoleRenderer::ChooseAbility(const Robot& robot, bool rank_up) const{
-    bool selected = false;
-    AbilityKind selected_kind{};
-    while (!selected) {
-        if (rank_up)
+void ConsoleRenderer::RenderAbilityChoice(const Robot& robot, bool rank_up) const{
+    if (rank_up)
             std::cout << "\nПовышение ранга: выберите способность:\n";
-        else
-            std::cout << "\nВыберите начальную способность:\n";
+    else
+        std::cout << "\nВыберите начальную способность:\n";
 
-        for (int i = 0; i < 4; ++i) { // вывод всех abilities
-            AbilityKind kind = static_cast<AbilityKind>(i); // int => перечисление AbilityKind
-            std::cout << i + 1 << " - " << AbilityName(kind);
-            if (rank_up) {
-                if (robot.HasAbility(kind)) std::cout << " (улучшить)";
-                else std::cout << " (получить)";
-            }
-            std::cout << '\n';
-        }
+    for (int i = 0; i < 4; ++i) { // вывод всех abilities
+        AbilityKind kind = static_cast<AbilityKind>(i); // int => перечисление AbilityKind
+        std::cout << i + 1 << " - " << AbilityName(kind);
         
-        // choosing
-        int choice;
-        if (!(std::cin >> choice) || choice < 1 || choice > 4) {
-            std::cout << "Введите число от 1 до 4.\n";
-            std::cin.clear();
-            std::cin.ignore(1000, '\n');
-            continue;
-        }
-
-        selected_kind = static_cast<AbilityKind>(choice - 1);
-        selected = true;
-
         if (rank_up) {
-            for (const auto& ability : robot.GetAbilities()) {
-                if (ability->GetName() == AbilityName(selected_kind)) {
-                    selected = ability->IsUpgradable();
-                    break;
-                }
-            }
+            if (robot.HasAbility(kind)) std::cout << " (улучшить)";
+            else std::cout << " (получить)";
         }
-
-        if (!selected) {
-            std::cout << "Эта способность уже улучшена до предела.\n";
-            std::cin.clear();
-            std::cin.ignore(1000, '\n');
-        }
+        std::cout << '\n';
     }
-    return selected_kind;
 }

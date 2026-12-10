@@ -68,9 +68,6 @@ public:
 
     bool IsOccupiedExcept(int x, int y, const Robot* except) const;
 
-    // for player
-    bool PlayerUseAbility(AbilityKind kind, int tx, int ty);
-
     // only player
     const std::vector<Item>& GetInventory() const { return inventory_; }
     void AddItem(ItemKind kind);

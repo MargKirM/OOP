@@ -189,9 +189,12 @@ namespace {
         void OnApply(Robot& robot) override {
             robot.SetAttack(robot.GetAttack() + bonus_);
         }
+        void OnRemove(Robot& robot) override {
+            robot.SetAttack(robot.GetAttack() - bonus_);
+        }
         bool OnTurnEnd(Robot& robot) override {
             if (--turns_ <= 0) {
-                robot.SetAttack(robot.GetAttack() - bonus_);
+                OnRemove(robot);
                 return true;
             }
             return false;

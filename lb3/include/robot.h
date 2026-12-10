@@ -65,6 +65,7 @@ public:
     bool AreAbilitiesBlocked() const;
     bool HasStatus(const std::string& name) const;   // for ItemPickup
     void AddStatus(std::unique_ptr<IStatus> status);
+    void ClearStatuses();
     void OnAbilityAttempted();
     void EndTurn();
     void ApplyDamage(int damage);

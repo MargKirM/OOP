@@ -167,6 +167,13 @@ void Robot::AddStatus(std::unique_ptr<IStatus> status) {
     statuses_.push_back(std::move(status));
 }
 
+void Robot::ClearStatuses() {
+    for (auto& status : statuses_) {
+        status->OnRemove(*this);
+    }
+    statuses_.clear();
+}
+
 void Robot::OnAbilityAttempted() { //  for overloading
     for (auto it = statuses_.begin(); it != statuses_.end(); ) {
         if ((*it)->OnAbilityUsed()) it = statuses_.erase(it); 

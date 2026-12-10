@@ -3,6 +3,10 @@
 
 #include "level.h"
 
+#include <optional>
+#include <map>
+#include <string>
+
 enum class RenderMode {
     kNormal,            
     kHighlightEnemies,   
@@ -13,10 +17,14 @@ enum class RenderMode {
 class ConsoleRenderer {
 public:
     explicit ConsoleRenderer(const Level& level); // constructor with one argument(explicit)
-    void Render() const;
+    void Render(
+        std::size_t number,
+        std::optional<std::size_t> total,
+        const std::map<std::string, char>& controls,
+        bool ability_failed = false
+    ) const;
 
-    AbilityKind ChooseAbility(const Robot& robot, bool rank_up) const;
-
+    void RenderAbilityChoice(const Robot& robot, bool rank_up) const;
     void SetMode(RenderMode mode) { mode_ = mode; }
     RenderMode GetMode() const { return mode_; }
     void ToggleMode();   // переключение режима по кругу

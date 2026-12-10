@@ -7,6 +7,37 @@
 #include "robot_factory.h"
 #include "level.h"
 #include "console_renderer.h"
+#include "console_input.h"
+
+namespace {
+
+Level CreateTestLevel(Robot& player) {
+    auto field = std::make_unique<GameField>(10, 10);
+    auto factory = std::make_unique<RobotFactory>(4, 4, 8, 0);
+    for (int y = 4; y < 6; ++y) {
+        for (int x = 4; x < 6; ++x) {
+            field->SetPassable(x, y, false);
+        }
+    }
+
+    std::vector<std::unique_ptr<Robot>> enemies;
+    for (int i = 0; i < 3; ++i) {
+        auto enemy = factory->GenerateEnemy(i);
+        enemy->SetPosition(i + 1, 0);
+        enemies.push_back(std::move(enemy));
+    }
+    std::vector<std::unique_ptr<Robot>> friends;
+    auto friend_robot = factory->GenerateFriend(0);
+    friend_robot->SetPosition(0, 1);
+    friends.push_back(std::move(friend_robot));
+
+    player.SetPosition(0, 0);
+    player.AddAbility(AbilityKind::kAreaStrike);
+    return Level(player, std::move(field), std::move(factory),
+                 std::move(enemies), std::move(friends));
+}
+
+} // namespace
 
 // ============ Cell ============
 
@@ -82,6 +113,8 @@ void TestGameField() {
     f.AddStatusToCell(1, 1, CreateShieldStatus(10));
     f.AddStatusToCell(1, 1, CreateOverloadStatus());  // третий не добавится
     assert(f.GetCellStatusCount(1, 1) == 2);
+    Robot visitor("Visitor", 100, 100, 10, 50, 50, 0, 100, 3, 2);
+    f.GetCell(1, 1)->ApplyRandomStatusTo(visitor);
     assert(f.GetCellStatusCount(1, 1) == 1);
     std::cout << "cell statuses apply/remove: ok\n";
 
@@ -167,13 +200,13 @@ void TestRobot() {
 void TestRobotFactory() {
     std::cout << "\n=== RobotFactory ===\n";
 
-    RobotFactory f(5, 5, 3);
+    RobotFactory f(5, 5, 3, 0);
     assert(f.GetX() == 5);
     assert(f.GetY() == 5);
     assert(f.GetPeriod() == 8);   // 3 < kMinPeriod=8, => 8
     std::cout << "constructor: period=8 (min)\n";
 
-    RobotFactory f2(5, 5, 10);
+    RobotFactory f2(5, 5, 10, 0);
     assert(f2.GetPeriod() == 10);
     std::cout << "period 10: ok\n";
 
@@ -194,7 +227,7 @@ void TestRobotFactory() {
     std::cout << "ToMakeRobot every 8 turns: ok\n";
 
     // Reset
-    RobotFactory f3(0, 0, 8);
+    RobotFactory f3(0, 0, 8, 0);
     f3.ResetCounter();
     assert(f3.CanMakeRobot() == true);   // immediately after Reset
     std::cout << "ResetCounter: ok\n";
@@ -205,8 +238,8 @@ void TestRobotFactory() {
 void TestGame() {
     std::cout << "\n=== Game ===\n";
 
-    Level game(10, 10);
-    game.Configure();
+    Robot test_player("Player", 100, 100, 10, 40, 50, 0, 100, 3, 2);
+    Level game = CreateTestLevel(test_player);
 
     assert(game.GetPlayer().IsAlive() == true);
     assert(game.GetPlayerPosition() == std::make_pair(0, 0));
@@ -238,11 +271,12 @@ void TestGame() {
 void TestConsoleRenderer() {
     std::cout << "\n=== ConsoleRenderer ===\n";
 
-    Level game(10, 10);
-    game.Configure();
+    Robot test_player("Player", 100, 100, 10, 40, 50, 0, 100, 3, 2);
+    Level game = CreateTestLevel(test_player);
 
     ConsoleRenderer renderer(game);
-    renderer.Render();
+    ConsoleInput input;
+    renderer.Render(1, 1, input.GetControls());
 
     // переключение режимов
     assert(renderer.GetMode() == RenderMode::kNormal);
@@ -260,8 +294,8 @@ void TestConsoleRenderer() {
 // ============ Abilities ============
 void TestAbilities() {
     std::cout << "\n=== Abilities ===\n";
-    Level game(10, 10);
-    game.Configure();
+    Robot test_player("Player", 100, 100, 10, 40, 50, 0, 100, 3, 2);
+    Level game = CreateTestLevel(test_player);
     assert(game.GetPlayer().HasAbility(AbilityKind::kAreaStrike));
     std::cout << "start ability: ok\n";
 
@@ -274,18 +308,18 @@ void TestAbilities() {
     const int friend_health = friend_robot.GetHealth();
     const int enemy_health = enemy.GetHealth();
 
-    assert(game.PlayerUseAbility(AbilityKind::kAreaStrike, 0, 0));
+    assert(player.TryUseAbility(game, AbilityKind::kAreaStrike, 0, 0));
     assert(enemy.GetHealth() == enemy_health - 8);
     assert(enemy.AreAbilitiesBlocked());
     assert(player.GetHealth() == player_health);
     assert(friend_robot.GetHealth() == friend_health);
 
     player.AddAbility(AbilityKind::kRangedStrike);
-    assert(!game.PlayerUseAbility(AbilityKind::kRangedStrike, 1, 2));
-    assert(game.PlayerUseAbility(AbilityKind::kRangedStrike, enemy.GetX(), enemy.GetY()));
+    assert(!player.TryUseAbility(game, AbilityKind::kRangedStrike, 1, 2));
+    assert(player.TryUseAbility(game, AbilityKind::kRangedStrike, enemy.GetX(), enemy.GetY()));
     assert(enemy.GetHealth() == enemy_health - 8 - 12);
     enemy.SetHealth(0);
-    assert(!game.PlayerUseAbility(AbilityKind::kRangedStrike, enemy.GetX(), enemy.GetY()));
+    assert(!player.TryUseAbility(game, AbilityKind::kRangedStrike, enemy.GetX(), enemy.GetY()));
     std::cout << "strikes: damage enemies, spare owner and friends, skip dead targets\n";
 }
 
@@ -373,8 +407,8 @@ void TestStatuses() {
 
 void TestInventory() {
     std::cout << "\n=== Inventory ===\n";
-    Level game(10, 10);
-    game.Configure();
+    Robot test_player("Player", 100, 100, 10, 40, 50, 0, 100, 3, 2);
+    Level game = CreateTestLevel(test_player);
 
     assert(game.GetInventory().empty());
 

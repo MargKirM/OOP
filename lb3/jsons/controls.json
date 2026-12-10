@@ -1,0 +1,14 @@
+{
+    "up": "w",
+    "down": "s",
+    "left": "a",
+    "right": "d",
+    "ability1": "1",
+    "ability2": "2",
+    "ability3": "3",
+    "ability4": "4",
+    "inventory": "i",
+    "toggle_mode": "v",
+    "end_turn": "e",
+    "exit": "q"
+}

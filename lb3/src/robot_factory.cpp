@@ -1,12 +1,17 @@
 #include "robot_factory.h"
 
+#include <algorithm>
+
 namespace {
     constexpr int kMinPeriod = 8;
 }
 
 RobotFactory::RobotFactory(int x, int y, int period, int level) :
-    x_(x), y_(y), period_(period < kMinPeriod ? kMinPeriod : period),
-    counter_(0), level_(level)
+    level_(level),
+    x_(x), 
+    y_(y), 
+    period_(period < kMinPeriod ? kMinPeriod : period),
+    counter_(0)
 {}
 
 int RobotFactory::GetX() const {
@@ -53,6 +58,10 @@ std::unique_ptr<Robot> RobotFactory::GenerateEnemy(int placed) {
         1 + level_);
 
     robot->AddAbility((std::rand() % 2) ? AbilityKind::kHeal : AbilityKind::kTeleport); // Heal or Teleport for enemy
+    
+    int rankIncrease = std::clamp(level_, 0, 9);
+    robot->AddExperience(rankIncrease * robot->GetExperienceToRankUp());
+    
     return robot;
 }
 

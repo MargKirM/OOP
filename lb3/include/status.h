@@ -18,6 +18,7 @@ public:
     virtual bool Merge(const IStatus&) { return false; }
 
     virtual void OnApply(Robot& robot) = 0;
+    virtual void OnRemove(Robot&) {}
     virtual bool OnTurnEnd(Robot& robot) = 0;
 
     virtual bool BlocksMovement() const = 0;
